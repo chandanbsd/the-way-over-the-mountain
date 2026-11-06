@@ -1,0 +1,217 @@
+# Architecture
+
+The current architecture of The Way Over The Mountain. This document always describes the system **as it is now**. It has no history; for why a choice was made, see the decision records in [`docs/adr/`](adr/).
+
+> **Status:** designed and approved (2026-11-06); no application code exists yet. Sections describe the target architecture for phase 1 and are updated in the same pull request as any code that changes them.
+
+## 1. What the system is
+
+A self-hosted, single-group web app for small hiking groups. One installation serves exactly one group. Members register, an organizer approves them, and approved members sign up for hikes that organizers post.
+
+| Concern | Choice |
+|---|---|
+| Language and framework | PHP 8.4, Laravel 13 |
+| Screens | Livewire 4 components with Blade views |
+| Styling and small interactions | Tailwind CSS 4 and Alpine.js, with hand-built components |
+| Database | SQLite (one file) |
+| Authentication | Laravel Fortify behind our own screens |
+| Background work | Laravel queue (database driver) and scheduler |
+| File storage | Laravel Storage, local disk |
+| Tests, style | Pest, Laravel Pint |
+| Agent tooling | Laravel Boost |
+| Packaging | One Docker container and one data folder |
+
+## 2. Layers
+
+Each layer calls only the layer below it.
+
+```mermaid
+flowchart TB
+    subgraph UI["Presentation"]
+        DS["Design system<br/>Tailwind tokens in app.css"]
+        COMP["UI components<br/>resources/views/components"]
+        PAGES["Pages<br/>Livewire component classes + Blade views"]
+    end
+    subgraph HTTP["HTTP layer"]
+        ROUTES["Routes<br/>routes/web.php"]
+        MW["Middleware"]
+        POL["Policies<br/>who may do what"]
+        REQ["Validation rules"]
+    end
+    subgraph DOMAIN["Domain"]
+        ACT["Action classes<br/>one business rule each"]
+        MODELS["Eloquent models + enums"]
+    end
+    subgraph INFRA["Infrastructure"]
+        DB[("SQLite file")]
+        FILES["Local disk<br/>photos"]
+        QUEUE["Queue worker + scheduler"]
+    end
+    DS --> COMP --> PAGES
+    ROUTES --> MW --> PAGES
+    PAGES --> POL
+    PAGES --> REQ
+    PAGES --> ACT
+    ACT --> MODELS
+    MODELS --> DB
+    ACT --> FILES
+    QUEUE --> ACT
+```
+
+**The rule that keeps the codebase portable:** business rules live in action classes and policies, never in Livewire components, Blade views or controllers. Pages call actions. A future JSON API for a mobile app would call the same actions and policies.
+
+## 3. One request, end to end
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant R as Route + middleware
+    participant L as Livewire component
+    participant P as Policy
+    participant A as Action
+    participant M as Model
+    participant S as SQLite
+    B->>R: GET /
+    R->>L: mount the page component
+    L->>P: may this viewer see this?
+    P-->>L: yes / no
+    L->>M: query upcoming hikes
+    M->>S: SELECT
+    S-->>M: rows
+    M-->>L: models
+    L-->>B: HTML rendered from the Blade view
+    Note over B,L: Later clicks (for example "Sign up") send a small request;<br/>the component runs an action and re-renders only what changed.
+```
+
+## 4. Roles and membership
+
+Two independent fields on a user.
+
+**Role:** `member`, `organizer`, `admin`.
+
+**Status:** `pending`, `approved`, `rejected`, `blocked`, `deleted`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: registers
+    pending --> approved: organizer or admin approves
+    pending --> rejected: organizer or admin rejects
+    approved --> blocked: organizer or admin blocks (phase 3)
+    approved --> deleted: deletion approved by admin (phase 4)
+    blocked --> deleted: deletion approved by admin (phase 4)
+    rejected --> deleted: deletion approved by admin (phase 4)
+    rejected --> [*]: email is permanently banned
+```
+
+| Capability | Stranger | Pending / rejected / blocked | Approved member | Organizer | Admin |
+|---|---|---|---|---|---|
+| See group name, description | yes | yes | yes | yes | yes |
+| See admins and organizers (names + photos) | yes | yes | yes | yes | yes |
+| See hikes (future and past) with attendee **count** | yes | yes | yes | yes | yes |
+| See member list and attendee names | no | no | yes | yes | yes |
+| Sign up for a hike | no | no | yes | yes | yes |
+| Approve or reject registrations | no | no | no | yes | yes |
+| Post and manage hikes | no | no | no | yes | yes |
+| Promote or demote roles | no | no | no | no | yes |
+| Set the group name and default timezone | no | no | no | no | yes |
+
+Pending, rejected and blocked people see the public view plus a status banner.
+
+## 5. Data model (phase 1)
+
+```mermaid
+erDiagram
+    users {
+        int id PK
+        string first_name
+        string last_name
+        int age
+        string email UK
+        string password
+        string photo_path
+        string role "member | organizer | admin"
+        string status "pending | approved | rejected | blocked | deleted"
+        datetime created_at
+    }
+    group_settings {
+        int id PK "single row"
+        string name
+        text description
+        string default_timezone
+    }
+    banned_emails {
+        int id PK
+        string email_hash UK "hash of the lowercased email"
+        string reason
+        datetime banned_at
+    }
+```
+
+Later phases add `hikes`, `hike_organizers`, `hike_attendees` (with start and end check-in times), `hike_photos` and `deletion_requests`.
+
+Banned emails are stored as a **hash**, not plain text, so a ban survives deleting the person's data without keeping their address.
+
+## 6. Photos and privacy
+
+All profile photos live on the **private** disk. A single route serves them, after a policy check.
+
+```mermaid
+flowchart TD
+    REQ["Request for a profile photo"] --> OWN{"Is the photo's owner<br/>an admin or organizer<br/>and not deleted or blocked?"}
+    OWN -- yes --> SERVE["Serve the photo"]
+    OWN -- no --> VIEW{"Is the viewer<br/>an approved member?"}
+    VIEW -- yes --> OWN2{"Is the owner blocked<br/>or deleted?"}
+    OWN2 -- no --> SERVE
+    OWN2 -- yes --> PLACE["Serve the placeholder avatar"]
+    VIEW -- no --> PLACE
+```
+
+Role changes need no file moves: promoting someone makes their photo public, demoting them makes it private again. Hike pictures (phase 2) live on the **public** disk because hikes are visible to everyone.
+
+## 7. Presentation
+
+- **Tokens** (colour, type, spacing) are defined once in `resources/css/app.css` and described in [`docs/design/`](design/README.md).
+- **Components** are anonymous Blade components in `resources/views/components` (button, input, avatar, badge, card, tabs, modal, toast, status banner, photo upload, map). Pages use them as `<x-button>`, `<x-tabs>` and so on.
+- **Alpine.js** handles purely client-side behaviour such as opening a menu. Anything that needs the server is a Livewire action.
+- **Fonts** are bundled locally. No third-party requests at runtime.
+
+## 8. Background work
+
+| Job | Schedule | What it does |
+|---|---|---|
+| Wipe deleted data (phase 4) | Daily | Hard-deletes data for deletion requests approved more than six months ago |
+
+SQLite also holds the queue, sessions and cache.
+
+## 9. Deployment
+
+```mermaid
+flowchart LR
+    USER["Browser"] --> WEB
+    subgraph CONTAINER["Docker container"]
+        WEB["Web server + PHP"]
+        WORKER["Queue worker"]
+        SCHED["Scheduler"]
+    end
+    subgraph VOLUME["Mounted data folder"]
+        DBF[("database.sqlite")]
+        PHOTOS["storage/ (photos)"]
+    end
+    WEB --> DBF
+    WEB --> PHOTOS
+    WORKER --> DBF
+    SCHED --> DBF
+```
+
+On first run, migrations execute and one admin is seeded with a default email and password. The admin signs in, changes the password and sets the group name. A backup is a copy of the data folder.
+
+## 10. Testing and quality
+
+- **Pest** for feature and unit tests. Policies and actions get the most coverage.
+- **Pint** enforces code style.
+- **Laravel Boost** gives coding agents the official Laravel skills, guidelines and a documentation search tool.
+- Every pull request updates this file, the relevant decision records and the learn-to-code docs.
+
+## 11. Planned, not yet designed in detail
+
+Hikes and attendance (phases 2 and 3), the data-deletion flow (phase 4), the engagement dashboard (later), and a JSON API for mobile.
