@@ -57,8 +57,8 @@ One site, one group. Home is **Upcoming hikes**, with three tabs: **Upcoming hik
 
 - **Admin** is seeded on first run with a default email and password. Admins set the group name (and description and default timezone), promote and demote members to organizer or admin, and can do everything organizers can.
 - **Organizer** can approve or reject registrations, post hikes, manage attendees, and add or remove other organizers on any hike. A hike posted by one organizer can be managed by another.
-- **Registration** collects a photo, first name, last name, age, email and password. Registration creates a **pending** member.
-- **Approval:** an organizer or admin approves or rejects. Until approved, the person sees the public view with a "pending approval" banner.
+- **Registration** collects a photo, first name, last name, age, email and password. Registration (minimum age 22) creates a **pending** member and sends a confirmation email.
+- **Approval:** once the email is confirmed, the person appears in the approval queue. An organizer or admin approves or rejects. Until approved, the person sees the public view with a "pending approval" banner. Approval sends an email saying the membership is approved.
 - **Rejection:** the person is told they were not accepted, can never reapply, and their email goes on a permanent ban list, stored hashed ([ADR 0008](../../adr/0008-banned-emails-stored-hashed.md)). They may still ask for their data to be deleted; the ban stays.
 - **Blocked and deleted** people are shown as **Deleted User** in every list. Counts never change.
 
@@ -88,7 +88,7 @@ Phase 1 builds the **states** of membership (pending, approved, rejected) fully;
 ## 9. Constraints
 
 - Runs as a single Docker container with one data folder ([ADR 0009](../../adr/0009-single-container-deployment.md)).
-- No external services required to run.
+- No paid or third-party service is required to run. The only outside piece is an SMTP mail server the installer supplies ([ADR 0011](../../adr/0011-email-for-verification-and-approval.md)).
 - Fonts bundled locally; no third-party requests at runtime.
 - Business rules live only in action classes and policies ([ADR 0005](../../adr/0005-business-rules-in-actions-and-policies.md)).
 - Text meets WCAG AA contrast, and colour never carries meaning alone.
@@ -123,7 +123,13 @@ Folder and naming conventions within Laravel's norms; exact component APIs; test
 
 **Delivery.** The repository goes on GitHub (private for now). A GitHub Actions workflow running Pest and Pint is added in the first pull request after the project scaffold. Each pull request ships the learn-to-code chapters for the concepts it introduces. Phase 1 covers setup and the request cycle, Blade, Livewire, migrations and Eloquent, authentication with Fortify, policies and actions, and testing with Pest.
 
-## 13. Open questions for the maintainer
+## 13. Decisions from the maintainer, after the review
 
-1. **Email.** Does the app send email at all (password reset, approval and rejection notices, email verification), and if so how is it configured? See the summary below.
-2. **Minimum age.** Is there a minimum age to register?
+1. **The app sends email.** It requests **email confirmation at registration** and sends an **"your membership is approved"** email. Nothing else is emailed for now (no rejection notice; password reset is still available because it needs mail). See [ADR 0011](../../adr/0011-email-for-verification-and-approval.md).
+2. **Minimum age is 22.** Registration rejects anyone younger.
+
+My calls on the back of these (to check):
+- A person must confirm their email before they appear in the organizers' approval queue. Until then they see a "check your email" banner.
+- Mail goes through SMTP settings in the environment. The installer supplies them. The admin sees a warning in Manage while no mail server is configured, because registration cannot complete without one.
+- The seeded admin is marked as verified and is not sent a confirmation email.
+- Rejection is still told through the banner only.

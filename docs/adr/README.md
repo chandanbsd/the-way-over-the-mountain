@@ -36,3 +36,4 @@ What becomes easier, what becomes harder, what we accept.
 | [0008](0008-banned-emails-stored-hashed.md) | Banned emails are stored hashed |
 | [0009](0009-single-container-deployment.md) | One container and one data folder |
 | [0010](0010-field-survey-design-language.md) | The "field survey" design language |
+| [0011](0011-email-for-verification-and-approval.md) | Email for verification and approval notices |

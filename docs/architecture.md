@@ -16,6 +16,7 @@ A self-hosted, single-group web app for small hiking groups. One installation se
 | Database | SQLite (one file) |
 | Authentication | Laravel Fortify behind our own screens |
 | Background work | Laravel queue (database driver) and scheduler |
+| Email | Laravel Mail over SMTP from the environment: confirmation, password reset, approval notice (queued) |
 | File storage | Laravel Storage, local disk |
 | Tests, style | Pest, Laravel Pint |
 | Agent tooling | Laravel Boost |
