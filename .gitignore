@@ -1,0 +1,5 @@
+# Visual brainstorming mockups (local only)
+.superpowers/
+
+# macOS
+.DS_Store
