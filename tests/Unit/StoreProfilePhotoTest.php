@@ -3,6 +3,7 @@
 use App\Actions\StoreProfilePhoto;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     Storage::fake('local');
@@ -41,4 +42,31 @@ it('stores on the private disk, not public', function () {
     expect($path)->toStartWith('profile-photos/');
     Storage::disk('local')->assertExists($path);
     Storage::disk('public')->assertMissing($path);
+});
+
+function pngBytes(int $width, int $height): string
+{
+    $image = imagecreate($width, $height);
+    imagecolorallocate($image, 200, 200, 200);
+    ob_start();
+    imagepng($image);
+
+    return ob_get_clean();
+}
+
+it('refuses an image whose pixel count would exhaust memory, instead of crashing', function (int $width, int $height) {
+    $file = UploadedFile::fake()->createWithContent('huge.png', pngBytes($width, $height));
+
+    expect(fn () => (new StoreProfilePhoto)->handle($file))->toThrow(ValidationException::class);
+
+    expect(Storage::disk('local')->allFiles())->toBeEmpty();
+})->with([
+    'too many pixels' => [5100, 5100],
+    'too wide' => [9000, 10],
+]);
+
+it('still accepts a large phone photo', function () {
+    $path = (new StoreProfilePhoto)->handle(UploadedFile::fake()->createWithContent('ok.png', pngBytes(4000, 3000)));
+
+    Storage::disk('local')->assertExists($path);
 });

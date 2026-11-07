@@ -56,7 +56,7 @@ protected function publicStaff(Builder $query): void
 | Stranger, pending, rejected, blocked | yes | yes (names and photos) | no |
 | Approved member, organizer, admin | yes | yes | yes |
 
-Photos need no extra check in the page: `<x-avatar :user>` points at `/photos/{id}`, and that route applies `UserPolicy::viewPhoto` (chapter 12).
+Photos need no extra check in the page (pending and rejected people's photos are visible only to staff, never to ordinary members): `<x-avatar :user>` points at `/photos/{id}`, and that route applies `UserPolicy::viewPhoto` (chapter 12).
 
 ## The shell: one layout, one header
 

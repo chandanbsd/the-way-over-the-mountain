@@ -127,3 +127,20 @@ it('avatar falls back to initials when a person has no photo', function () {
         ->assertDontSee('<img', false)
         ->assertSee('ML');
 });
+
+it('keeps photos of people who were never admitted from ordinary members', function (string $state) {
+    $applicant = userWithPhoto([$state]);
+    $member = User::factory()->approved()->create();
+
+    $response = $this->actingAs($member)->get(route('profile-photos.show', $applicant));
+
+    expect($response->headers->get('Content-Type'))->toBe('image/svg+xml');
+})->with(['pending', 'rejected']);
+
+it('lets staff see the photos of people they review', function (string $state) {
+    $applicant = userWithPhoto([$state]);
+
+    $this->actingAs(User::factory()->organizer()->approved()->create())
+        ->get(route('profile-photos.show', $applicant))
+        ->assertStreamedContent('REAL-PHOTO-BYTES');
+})->with(['pending', 'rejected']);

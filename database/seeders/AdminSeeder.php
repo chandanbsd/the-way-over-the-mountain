@@ -6,6 +6,7 @@ use App\Enums\MemberStatus;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class AdminSeeder extends Seeder
 {
@@ -23,7 +24,7 @@ class AdminSeeder extends Seeder
             'first_name' => 'Admin',
             'last_name' => 'Admin',
             'age' => 22,
-            'email' => config('hiking.admin.email'),
+            'email' => Str::lower(trim(config('hiking.admin.email'))),
             'password' => config('hiking.admin.password'),
             'role' => Role::Admin,
             'status' => MemberStatus::Approved,

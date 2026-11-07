@@ -190,3 +190,15 @@ it('succeeds when the mail transport is down', function () {
 
     expect(User::count())->toBe(1)->and(DB::table('jobs')->count())->toBe(1);
 });
+
+it('limits how many people can register from one address', function () {
+    foreach (range(1, 5) as $i) {
+        submitRegistration(['email' => "person{$i}@trail.test"])->assertHasNoErrors();
+        auth()->logout();
+    }
+
+    $sixth = submitRegistration(['email' => 'person6@trail.test'])->assertHasErrors(['form.email']);
+
+    expect($sixth->errors()->first('form.email'))->toContain('Too many')
+        ->and(User::count())->toBe(5);
+});

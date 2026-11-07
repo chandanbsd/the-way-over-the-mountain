@@ -40,7 +40,8 @@ class UserPolicy
     /**
      * Who may see a profile photo. The viewer may be a guest.
      * Owners always see their own; blocked and deleted photos are hidden from everyone else;
-     * admin and organizer photos are public; everyone else's go to approved members only.
+     * admin and organizer photos are public; members' photos go to approved members; the photos of
+     * pending and rejected people go to staff only.
      */
     public function viewPhoto(?User $viewer, User $owner): bool
     {
@@ -56,7 +57,13 @@ class UserPolicy
             return true;
         }
 
-        return (bool) $viewer?->isApproved();
+        if (! $viewer?->isApproved()) {
+            return false;
+        }
+
+        // Ordinary members see the photos of members. People who were never admitted (pending or
+        // rejected) are seen only by the staff who review them.
+        return $owner->isApproved() || $viewer->isStaff();
     }
 
     /** People edit only themselves, while pending or approved. */

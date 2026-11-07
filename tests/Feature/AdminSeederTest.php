@@ -59,3 +59,14 @@ it('database seeder runs the admin seeder and creates the group settings', funct
 
     expect(User::count())->toBe(1)->and(GroupSetting::count())->toBe(1);
 });
+
+it('lowercases and trims the admin email so the admin can log in', function () {
+    config(['hiking.admin.email' => '  Owner@Example.ORG ', 'hiking.admin.password' => 'a-long-secret-1']);
+
+    $this->seed(AdminSeeder::class);
+
+    expect(User::query()->sole()->email)->toBe('owner@example.org');
+
+    $this->post('/login', ['email' => 'Owner@Example.org', 'password' => 'a-long-secret-1'])->assertRedirect('/');
+    $this->assertAuthenticated();
+});

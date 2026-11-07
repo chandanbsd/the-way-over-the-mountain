@@ -40,7 +40,7 @@ hikes.example.org {
 }
 ```
 
-and set `APP_URL=https://hikes.example.org`.
+and set `APP_URL=https://hikes.example.org`. The app trusts the proxy's `X-Forwarded-*` headers so it knows the original request was HTTPS (confirmation links depend on this). By default any proxy address is trusted, which is right when the container is only reachable through your proxy; set `TRUSTED_PROXIES` to the proxy's address to narrow it, and do not publish port 8080 to the internet.
 
 ## Email
 

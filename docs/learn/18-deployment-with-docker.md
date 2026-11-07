@@ -89,6 +89,14 @@ if (str_starts_with((string) config('app.url'), 'https://')) {
 
 Set `APP_URL=https://your-domain` and every generated URL, including signed email links, uses HTTPS.
 
+Generating `https://` is only half of it. A signed link carries a signature over its exact URL, and when it is clicked the app recomputes that signature from the request it received, which is plain HTTP from the proxy. So the app must also **trust the proxy's forwarded headers** (`X-Forwarded-Proto`, `-Host`, `-For`, `-Port`) to learn the original scheme:
+
+```php
+$middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'), headers: ...);
+```
+
+Without it every confirmation link answers 403. A test requests a signed https link over http with the forwarded headers and expects success.
+
 ## PHP limits matter
 
 PHP refuses uploads over `upload_max_filesize` (2 MB by default). Photos may be 5 MB, so `docker/php.ini` raises it to 6 MB.

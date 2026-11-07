@@ -13,6 +13,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // The container sits behind a reverse proxy that terminates HTTPS (docs/deploy). Trust its
+        // forwarded headers so the app sees the original scheme and host, which signed links need.
+        // Set TRUSTED_PROXIES to the proxy's address to narrow this.
+        $middleware->trustProxies(
+            at: env('TRUSTED_PROXIES', '*'),
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         $middleware->web(append: [EnsurePasswordIsChanged::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
