@@ -46,6 +46,11 @@
         background-color: var(--color-paper);
     }
 
+    :focus-visible {
+        outline: 3px solid var(--color-water);
+        outline-offset: 2px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *,
         ::before,

@@ -119,6 +119,19 @@ Every component below becomes an anonymous Blade component in `resources/views/c
 | **Modal** | `vellum` panel, 1.5 px `ink` border, `4px 4px 0 ink` shadow, dimmed `ink` backdrop at 60%. |
 | **Toast** | Small framed strip at the bottom edge, `woodland` for success, `sand` for notice. |
 
+### Implemented components and their props
+
+Preview them all at `/design` (local only).
+
+| Component | Props and slots |
+|---|---|
+| `<x-button>` | `variant` primary \| ghost \| destructive; `href` (renders a link) |
+| `<x-badge>` | `tone` sand \| woodland |
+| `<x-card>` | slots `eyebrow`, `title`, `subtitle`, `legend`; default slot is the body |
+| `<x-legend>` | `heading` |
+| `<x-stones>` | `taken`, `total`; labelled for screen readers |
+| `<x-avatar>` | `src`, `name`, `size` sm \| md \| lg; `mist` fallback with initials |
+
 ## 8. Voice and copy
 
 - Plain, warm and brief. Speak like a trail friend, not a product.

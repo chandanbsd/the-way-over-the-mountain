@@ -32,3 +32,4 @@ Every pull request must pass, locally and in CI (`.github/workflows/ci.yml`):
 | 03 | [Testing with Pest](learn/03-testing-with-pest.md) |
 | 04 | [Blade templates and components](learn/04-blade-templates-and-components.md) |
 | 05 | [Tailwind and design tokens](learn/05-tailwind-and-design-tokens.md) |
+| 06 | [Building UI components](learn/06-building-ui-components.md) |
