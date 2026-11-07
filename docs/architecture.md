@@ -118,6 +118,8 @@ stateDiagram-v2
 
 Pending, rejected and blocked people see the public view plus a status banner.
 
+These rules are code in `app/Policies/UserPolicy.php` (`viewAny`, `approve`, `reject`, `changeRole`, `viewPhoto`, `updateProfile`) and two gates in `AppServiceProvider`: `access-manage` (approved organizers and admins) and `edit-group` (approved admins). Rights always need both the role and the `approved` status. Rules beyond the table: nobody changes their own role or approves themselves, only `approved` members can be promoted, and only `pending` members with a confirmed email can be approved or rejected.
+
 ## 5. Data model (phase 1)
 
 ```mermaid
