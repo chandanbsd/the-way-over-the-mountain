@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfilePhotoController;
+use App\Livewire\Manage\Approvals;
 use App\Livewire\Pages\Account;
 use App\Livewire\Pages\ChangePassword;
 use App\Livewire\Pages\Register;
@@ -25,4 +26,8 @@ Route::livewire('/register', Register::class)->name('register');
 Route::middleware('auth')->group(function () {
     Route::livewire('/account', Account::class)->name('account');
     Route::livewire('/account/password', ChangePassword::class)->name('account.password');
+});
+
+Route::middleware(['auth', 'can:access-manage'])->prefix('manage')->name('manage.')->group(function () {
+    Route::livewire('/approvals', Approvals::class)->name('approvals');
 });

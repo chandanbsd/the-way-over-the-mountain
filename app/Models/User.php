@@ -9,6 +9,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -34,6 +36,13 @@ class User extends Authenticatable implements MustVerifyEmail
             'status' => MemberStatus::class,
             'must_change_password' => 'boolean',
         ];
+    }
+
+    /** Pending people who have confirmed their email: the approval queue. */
+    #[Scope]
+    protected function awaitingReview(Builder $query): void
+    {
+        $query->where('status', MemberStatus::Pending)->whereNotNull('email_verified_at');
     }
 
     /** Send the confirmation email through the queue. */

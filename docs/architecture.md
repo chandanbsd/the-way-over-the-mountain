@@ -107,6 +107,10 @@ sequenceDiagram
 
 Fortify provides log in, log out, password reset and email verification; our Blade views in `resources/views/auth/` supply the screens. Login is limited to five attempts a minute per email and IP. Everyone may log in whatever their status. Middleware `EnsurePasswordIsChanged` (on every web request) sends anyone with `must_change_password` set, such as the seeded admin, to `/account/password`; only that page, Livewire requests and logout stay reachable. `/account` (edit profile) is allowed by `UserPolicy::updateProfile`, so rejected and blocked people get a 403 there but can still change their password.
 
+### Approving and rejecting
+
+`ApproveMember` and `RejectMember` (`app/Actions`) take the acting person and the applicant, reload both inside a database transaction (so a stale page cannot approve twice or act with revoked rights), authorize through `UserPolicy`, then change the status. Approval queues one `MembershipApproved` email after the transaction commits. Rejection records the permanent ban (`BannedEmail::ban`) and sends nothing. The `/manage/approvals` page (guarded by `auth` and the `access-manage` gate) lists people from the `User::awaitingReview()` scope: pending with a confirmed email. Emails use a Markdown theme in the design language (`resources/views/vendor/mail/html/themes/default.css`).
+
 Components are class-based Livewire ([ADR 0014](adr/0014-own-registration-page-and-class-based-livewire.md)). Registration is our own page; Fortify provides email verification (now), and login, logout and password reset (next).
 
 ## 4. Roles and membership

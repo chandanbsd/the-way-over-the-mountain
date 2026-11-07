@@ -103,7 +103,7 @@ it('forces the seeded admin to change the password first', function (string $pat
     $admin = User::factory()->admin()->approved()->create(['must_change_password' => true]);
 
     $this->actingAs($admin)->get($path)->assertRedirect(route('account.password'));
-})->with(['/', '/account', '/photos/1']);
+})->with(['/', '/account', '/photos/1', '/manage/approvals']);
 
 it('lets a person who must change their password reach the change page and log out', function () {
     $admin = User::factory()->admin()->approved()->create(['must_change_password' => true]);
