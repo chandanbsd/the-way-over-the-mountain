@@ -84,6 +84,27 @@ sequenceDiagram
     Note over B,L: Later clicks (for example "Sign up") send a small request;<br/>the component runs an action and re-renders only what changed.
 ```
 
+### Registration flow
+
+```mermaid
+sequenceDiagram
+    participant P as Register page (Livewire)
+    participant F as RegisterForm
+    participant A as RegisterMember
+    participant S as StoreProfilePhoto
+    participant Q as Queue
+    P->>F: validate (age ≥ 22, photo, EmailCanRegister ...)
+    F-->>P: errors, or clean data
+    P->>A: handle(data, photo)
+    A->>A: EmailCanRegister again (banned or registered: one generic message)
+    A->>S: resize and store on the private disk
+    A->>A: create a pending member
+    A->>Q: Registered event queues the confirmation email
+    P->>P: log the person in, redirect to /
+```
+
+Components are class-based Livewire ([ADR 0014](adr/0014-own-registration-page-and-class-based-livewire.md)). Registration is our own page; Fortify provides email verification (now), and login, logout and password reset (next).
+
 ## 4. Roles and membership
 
 Two independent fields on a user.

@@ -72,6 +72,6 @@ class UserPolicy
             && $actor->isApproved()
             && ! $actor->is($member)
             && $member->status === MemberStatus::Pending
-            && $member->email_verified_at !== null;
+            && $member->hasVerifiedEmail();
     }
 }

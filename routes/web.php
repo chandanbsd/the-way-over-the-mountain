@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfilePhotoController;
+use App\Livewire\Pages\Register;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -16,3 +17,5 @@ Route::get('/design', function () {
 
 // Profile photos are private; this route checks the policy for every request.
 Route::get('/photos/{user}', ProfilePhotoController::class)->name('profile-photos.show');
+
+Route::livewire('/register', Register::class)->name('register');

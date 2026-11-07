@@ -39,3 +39,5 @@ Every pull request must pass, locally and in CI (`.github/workflows/ci.yml`):
 | 10 | [Seeders and configuration](learn/10-seeders-and-configuration.md) |
 | 11 | [Authorization with policies](learn/11-authorization-with-policies.md) |
 | 12 | [File storage and serving files](learn/12-file-storage.md) |
+| 13 | [Forms and validation with Livewire](learn/13-forms-and-validation.md) |
+| 14 | [Mail and queues](learn/14-mail-and-queues.md) |
