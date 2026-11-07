@@ -11,4 +11,9 @@ return [
         'password' => env('ADMIN_PASSWORD', 'change-me-now'),
     ],
 
+    /*
+    | The youngest age that may register.
+    */
+    'minimum_age' => 22,
+
 ];

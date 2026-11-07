@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages;
 
 use App\Actions\RegisterMember;
+use App\Livewire\Concerns\MapsActionErrors;
 use App\Livewire\Forms\RegisterForm;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
@@ -18,6 +19,7 @@ use Livewire\WithFileUploads;
 #[Title('Register')]
 class Register extends Component
 {
+    use MapsActionErrors;
     use WithFileUploads;
 
     public RegisterForm $form;
@@ -34,10 +36,7 @@ class Register extends Component
                 $this->form->photo,
             );
         } catch (ValidationException $exception) {
-            // The action reports errors by field name; show them on the form's fields.
-            throw ValidationException::withMessages(
-                collect($exception->errors())->mapWithKeys(fn ($messages, $field) => ["form.$field" => $messages])->all()
-            );
+            $this->rethrowForForm($exception);
         }
 
         Auth::login($user);

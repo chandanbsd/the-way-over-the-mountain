@@ -163,6 +163,7 @@ return [
 
     'features' => [
         // Registration is our own Livewire page (ADR 0014); Fortify handles the rest.
+        Features::resetPasswords(),
         Features::emailVerification(),
     ],
 

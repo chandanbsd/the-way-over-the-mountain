@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ProfilePhotoController;
+use App\Livewire\Pages\Account;
+use App\Livewire\Pages\ChangePassword;
 use App\Livewire\Pages\Register;
 use Illuminate\Support\Facades\Route;
 
@@ -19,3 +21,8 @@ Route::get('/design', function () {
 Route::get('/photos/{user}', ProfilePhotoController::class)->name('profile-photos.show');
 
 Route::livewire('/register', Register::class)->name('register');
+
+Route::middleware('auth')->group(function () {
+    Route::livewire('/account', Account::class)->name('account');
+    Route::livewire('/account/password', ChangePassword::class)->name('account.password');
+});

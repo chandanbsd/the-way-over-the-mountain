@@ -103,6 +103,10 @@ sequenceDiagram
     P->>P: log the person in, redirect to /
 ```
 
+### Signing in
+
+Fortify provides log in, log out, password reset and email verification; our Blade views in `resources/views/auth/` supply the screens. Login is limited to five attempts a minute per email and IP. Everyone may log in whatever their status. Middleware `EnsurePasswordIsChanged` (on every web request) sends anyone with `must_change_password` set, such as the seeded admin, to `/account/password`; only that page, Livewire requests and logout stay reachable. `/account` (edit profile) is allowed by `UserPolicy::updateProfile`, so rejected and blocked people get a 403 there but can still change their password.
+
 Components are class-based Livewire ([ADR 0014](adr/0014-own-registration-page-and-class-based-livewire.md)). Registration is our own page; Fortify provides email verification (now), and login, logout and password reset (next).
 
 ## 4. Roles and membership
