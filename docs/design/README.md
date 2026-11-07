@@ -130,7 +130,7 @@ Preview them all at `/design` (local only).
 | `<x-card>` | slots `eyebrow`, `title`, `subtitle`, `legend`; default slot is the body |
 | `<x-legend>` | `heading` |
 | `<x-stones>` | `taken`, `total`; labelled for screen readers |
-| `<x-avatar>` | `src`, `name`, `size` sm \| md \| lg; `mist` fallback with initials |
+| `<x-avatar>` | `src` + `name`, or `user` (photo route, `Deleted User` placeholder for blocked and deleted people); `size` sm \| md \| lg; `mist` fallback with initials |
 | `<x-input>` | `name`, `label`, `type`, `hint`; errors read from the validation bag; other attributes (`wire:model`) pass through |
 | `<x-file-input>` | `name`, `label`, `accept`, `hint`; same error behaviour |
 | `<x-banner>` | `tone` unverified \| pending \| rejected \| blocked; `role="status"` |

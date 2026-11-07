@@ -56,12 +56,14 @@ class User extends Authenticatable
         return $this->status === MemberStatus::Approved;
     }
 
-    /** Blocked and deleted people are never shown by name. */
+    /** Blocked and deleted people are never shown by name or photo. */
+    public function isHidden(): bool
+    {
+        return in_array($this->status, [MemberStatus::Blocked, MemberStatus::Deleted], true);
+    }
+
     public function displayName(): string
     {
-        return match ($this->status) {
-            MemberStatus::Blocked, MemberStatus::Deleted => 'Deleted User',
-            default => "{$this->first_name} {$this->last_name}",
-        };
+        return $this->isHidden() ? 'Deleted User' : "{$this->first_name} {$this->last_name}";
     }
 }

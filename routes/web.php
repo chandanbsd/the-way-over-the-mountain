@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ProfilePhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -12,3 +13,6 @@ Route::get('/design', function () {
 
     return view('design');
 });
+
+// Profile photos are private; this route checks the policy for every request.
+Route::get('/photos/{user}', ProfilePhotoController::class)->name('profile-photos.show');

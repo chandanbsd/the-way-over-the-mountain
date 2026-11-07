@@ -45,3 +45,9 @@ it('has a state for every status and an unverified state', function () {
         ->and(User::factory()->blocked()->make()->status)->toBe(MemberStatus::Blocked)
         ->and(User::factory()->unverified()->make()->email_verified_at)->toBeNull();
 });
+
+it('is hidden when blocked or deleted only', function () {
+    expect(User::factory()->blocked()->make()->isHidden())->toBeTrue()
+        ->and(User::factory()->make(['status' => MemberStatus::Deleted])->isHidden())->toBeTrue()
+        ->and(User::factory()->approved()->make()->isHidden())->toBeFalse();
+});

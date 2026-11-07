@@ -17,7 +17,7 @@ A self-hosted, single-group web app for small hiking groups. One installation se
 | Authentication | Laravel Fortify behind our own screens |
 | Background work | Laravel queue (database driver) and scheduler |
 | Email | Laravel Mail over SMTP from the environment: confirmation, password reset, approval notice (queued) |
-| File storage | Laravel Storage, local disk |
+| File storage | Laravel Storage, local disk; Intervention Image (GD) for resizing |
 | Tests, style | Pest, Laravel Pint |
 | Agent tooling | Laravel Boost |
 | Packaging | One Docker container and one data folder |
@@ -172,6 +172,8 @@ flowchart TD
     OWN2 -- yes --> PLACE["Serve the placeholder avatar"]
     VIEW -- no --> PLACE
 ```
+
+The route is `GET /photos/{user}` (`ProfilePhotoController`). Every refusal, including an unknown user, a missing file and a non-numeric id, returns the **same placeholder with the same status and headers** (`Cache-Control: private, no-store`), so nothing reveals whether a person exists. Uploads pass through `StoreProfilePhoto`: longest side at most 800 px, re-encoded as JPEG (dropping metadata), stored under `profile-photos/` on the private `local` disk ([ADR 0013](adr/0013-intervention-image-with-gd.md)).
 
 Role changes need no file moves: promoting someone makes their photo public, demoting them makes it private again. Hike pictures (phase 2) live on the **public** disk because hikes are visible to everyone.
 

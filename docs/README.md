@@ -38,3 +38,4 @@ Every pull request must pass, locally and in CI (`.github/workflows/ci.yml`):
 | 09 | [Enums, casts and factories](learn/09-enums-casts-and-factories.md) |
 | 10 | [Seeders and configuration](learn/10-seeders-and-configuration.md) |
 | 11 | [Authorization with policies](learn/11-authorization-with-policies.md) |
+| 12 | [File storage and serving files](learn/12-file-storage.md) |

@@ -48,7 +48,7 @@ class UserPolicy
             return true;
         }
 
-        if (in_array($owner->status, [MemberStatus::Blocked, MemberStatus::Deleted], true)) {
+        if ($owner->isHidden()) {
             return false;
         }
 
