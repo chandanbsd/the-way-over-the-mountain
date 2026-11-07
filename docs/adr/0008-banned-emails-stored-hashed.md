@@ -1,6 +1,6 @@
 # 0008. Banned emails are stored hashed
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by [0012](0012-banned-email-hash-is-keyed-with-app-key.md): the hash is keyed)
 - **Date:** 2026-11-06
 
 ## Context

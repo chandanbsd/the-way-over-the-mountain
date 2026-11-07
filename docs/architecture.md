@@ -128,7 +128,9 @@ erDiagram
         string last_name
         int age
         string email UK
+        datetime email_verified_at "null until confirmed"
         string password
+        boolean must_change_password
         string photo_path
         string role "member | organizer | admin"
         string status "pending | approved | rejected | blocked | deleted"
@@ -142,7 +144,7 @@ erDiagram
     }
     banned_emails {
         int id PK
-        string email_hash UK "hash of the lowercased email"
+        string email_hash UK "HMAC of the lowercased email, keyed with APP_KEY"
         string reason
         datetime banned_at
     }
@@ -150,7 +152,9 @@ erDiagram
 
 Later phases add `hikes`, `hike_organizers`, `hike_attendees` (with start and end check-in times), `hike_photos` and `deletion_requests`.
 
-Banned emails are stored as a **hash**, not plain text, so a ban survives deleting the person's data without keeping their address.
+Banned emails are stored as a **keyed hash** (HMAC-SHA256 with `APP_KEY`), not plain text, so a ban survives deleting the person's data without keeping their address. `APP_KEY` must be backed up and never rotated ([ADR 0012](adr/0012-banned-email-hash-is-keyed-with-app-key.md)).
+
+`GroupSetting::current()` returns the single settings row, creating it with defaults on first use. `User::displayName()` returns `Deleted User` for blocked and deleted people.
 
 ## 6. Photos and privacy
 

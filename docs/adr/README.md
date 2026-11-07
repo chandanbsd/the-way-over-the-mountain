@@ -37,3 +37,4 @@ What becomes easier, what becomes harder, what we accept.
 | [0009](0009-single-container-deployment.md) | One container and one data folder |
 | [0010](0010-field-survey-design-language.md) | The "field survey" design language |
 | [0011](0011-email-for-verification-and-approval.md) | Email for verification and approval notices |
+| [0012](0012-banned-email-hash-is-keyed-with-app-key.md) | The banned-email hash is keyed with `APP_KEY` |

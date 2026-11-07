@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\MemberStatus;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -10,7 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['first_name', 'last_name', 'age', 'email', 'password', 'photo_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -27,6 +29,39 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => Role::class,
+            'status' => MemberStatus::class,
+            'must_change_password' => 'boolean',
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === Role::Admin;
+    }
+
+    public function isOrganizer(): bool
+    {
+        return $this->role === Role::Organizer;
+    }
+
+    /** An admin or an organizer. */
+    public function isStaff(): bool
+    {
+        return $this->isAdmin() || $this->isOrganizer();
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->status === MemberStatus::Approved;
+    }
+
+    /** Blocked and deleted people are never shown by name. */
+    public function displayName(): string
+    {
+        return match ($this->status) {
+            MemberStatus::Blocked, MemberStatus::Deleted => 'Deleted User',
+            default => "{$this->first_name} {$this->last_name}",
+        };
     }
 }
