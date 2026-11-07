@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+/* Fonts are bundled from npm packages: no request ever leaves our own server. */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/eb-garamond/latin-400-italic.css';
+@import '@fontsource/eb-garamond/latin-500.css';
+@import '@fontsource/eb-garamond/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Design tokens. The source of truth is docs/design/README.md. */
+@theme {
+    --color-paper: #f3eee1;
+    --color-vellum: #fbf8ef;
+    --color-paper-deep: #eae3d0;
+    --color-ink: #3a3026;
+    --color-ink-soft: #6b5e4e;
+    --color-contour: #b08860;
+    --color-trail: #b5294f;
+    --color-water: #4a7fa6;
+    --color-water-text: #3a6a8e;
+    --color-olive: #7c8450;
+    --color-olive-text: #5f6638;
+    --color-moss: #b7c190;
+    --color-woodland: #d5e3c8;
+    --color-sand: #e2d5b4;
+    --color-mist: #dde5e9;
+
+    --font-display: 'Archivo Variable', sans-serif;
+    --font-display--font-variation-settings: 'wdth' 125;
+    --font-reading: 'EB Garamond', Georgia, serif;
+    --font-data: 'Barlow Condensed', sans-serif;
+
+    --shadow-stamp: 3px 3px 0 var(--color-ink);
+
+    /* No radius tokens: corners are square. */
+    --radius-*: initial;
+}
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    html {
+        background-color: var(--color-paper);
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-water);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
