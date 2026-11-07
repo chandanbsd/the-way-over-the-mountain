@@ -38,7 +38,7 @@ There is a second purpose that is equally important: the maintainer is learning 
 | UI | Hand-built Blade components, no UI library ([ADR 0004](../../adr/0004-hand-built-ui-components.md)) |
 | Auth | Fortify behind our own screens; email + password for everyone ([ADR 0007](../../adr/0007-email-login-with-fortify.md)) |
 | Process | Spec, then plan, then implement; no code before approval |
-| Delivery | Stacked pull requests, small and reviewed line by line; docs ship in the same PR as code |
+| Delivery | Stacked pull requests, small and reviewed line by line; docs ship in the same PR as code (see section 13) |
 | Docs | Learn-to-code course (`docs/learn/`), living architecture doc, decision records, design language |
 | Teaching style | Teach the stack on its own terms from the ground up; no comparisons with other stacks |
 
@@ -123,7 +123,22 @@ Folder and naming conventions within Laravel's norms; exact component APIs; test
 
 **Delivery.** The repository goes on GitHub (private for now). A GitHub Actions workflow running Pest and Pint is added in the first pull request after the project scaffold. Each pull request ships the learn-to-code chapters for the concepts it introduces. Phase 1 covers setup and the request cycle, Blade, Livewire, migrations and Eloquent, authentication with Fortify, policies and actions, and testing with Pest.
 
-## 13. Decisions from the maintainer, after the review
+## 13. How changes are delivered: stacked pull requests
+
+Every phase is delivered as one **stack** of small pull requests, each building on the one below it, so the maintainer can review every line. The tool is GitHub's `gh stack` extension (installed on the maintainer's laptop). The aim is excellent review, so logical grouping is done wherever it is cheap to do.
+
+Rules:
+- **One idea per pull request.** Group by feature or by layer (for example: schema and models, then actions and policies, then Livewire pages, then components), whichever keeps a pull request easiest to understand. Never mix unrelated work.
+- **Readable in one sitting.** A pull request is small enough to read carefully in one go. When one grows past that, split it.
+- **Ordered for learning.** Each pull request depends only on those below it, and the stack reads top to bottom as the story of how the feature is built.
+- **Complete.** Each pull request includes its tests and the docs it affects: the learn-to-code chapters, `architecture.md`, and any decision records.
+- **Describes itself.** The description explains what changed, why, the new concepts introduced (with links to the learn-to-code chapter), and what to look at first.
+- **Nothing merges unreviewed.** The maintainer reads and approves each pull request. The stack merges from the bottom.
+- **Branch naming.** The stack's branches follow `phase-N/NN-short-name`. This foundation branch (`plumbing/project-foundation`) holds the docs set-up and becomes the base of phase 1 or its first pull request.
+
+The implementation plan lists each phase's stack explicitly, as an ordered set of pull requests with a one-line purpose for each, before any code is written.
+
+## 14. Decisions from the maintainer, after the review
 
 1. **The app sends email.** It requests **email confirmation at registration** and sends an **"your membership is approved"** email. Nothing else is emailed for now (no rejection notice; password reset is still available because it needs mail). See [ADR 0011](../../adr/0011-email-for-verification-and-approval.md).
 2. **Minimum age is 22.** Registration rejects anyone younger.
