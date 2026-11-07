@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    image: the-way-over-the-mountain
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - docker.env
+    volumes:
+      # The one folder that holds everything: database, photos, logs, app key.
+      - ./data:/data
