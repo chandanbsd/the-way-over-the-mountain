@@ -136,6 +136,8 @@ Preview them all at `/design` (local only).
 | `<x-banner>` | `tone` unverified \| pending \| rejected \| blocked; `role="status"` |
 | `<x-tabs>` / `<x-tabs.item>` | item props `href`, `active` (sets `aria-current="page"`) |
 | `<x-modal>` | `name`, `title`; optional `actions` slot; open with `$dispatch('open-modal', 'name')` |
+| `<x-contours>` | decorative contour lines; always `aria-hidden`; size and position with classes |
+| `<x-site-header>` | group name, status banner, tabs, account menu; included by `<x-layouts.app>` |
 | `<x-toast>` | listens for a `toast` event with `{ message, tone }`; already in the layout |
 
 ## 8. Voice and copy

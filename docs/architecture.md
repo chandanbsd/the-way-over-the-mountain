@@ -217,6 +217,22 @@ Role changes need no file moves: promoting someone makes their photo public, dem
 - **Alpine.js** handles purely client-side behaviour such as opening a menu. Anything that needs the server is a Livewire action.
 - **Fonts** are bundled locally. No third-party requests at runtime.
 
+### Pages and routes (phase 1)
+
+| Route | Page | Who |
+|---|---|---|
+| `/` , `/my-hikes`, `/about` | Upcoming hikes, My hikes, About | everyone (empty states until phase 2) |
+| `/register`, `/login`, `/forgot-password`, `/reset-password/{token}` | Account entry | guests |
+| `/email/verify` | Confirm your email | signed in |
+| `/account`, `/account/password` | Edit profile; change password | signed in (profile: pending or approved only) |
+| `/photos/{user}` | Private photo route | everyone, policy-checked |
+| `/manage/approvals` | Approve or reject registrations | approved organizers and admins |
+| `/manage/members` | Promote and demote | approved admins |
+| `/manage/group` | Group name, description, default timezone | approved admins |
+| `/design` | Component gallery | local environment only |
+
+Every page is wrapped in `x-layouts.app`, whose header shows the group name, a status banner for pending, rejected, blocked or unconfirmed people, the three tabs and the account menu. The About page shows admins and organizers to everyone and the member list (blocked and deleted people as "Deleted User") only to approved members. The Manage layout warns admins while the mailer is `log` or `array`.
+
 ## 8. Background work
 
 | Job | Schedule | What it does |

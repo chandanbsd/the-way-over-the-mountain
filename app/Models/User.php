@@ -38,6 +38,29 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /** Approved admins and organizers: the people shown publicly on the About page. */
+    #[Scope]
+    protected function publicStaff(Builder $query): void
+    {
+        $query->where('status', MemberStatus::Approved)
+            ->whereIn('role', [Role::Admin, Role::Organizer])
+            ->orderBy('role')->orderBy('first_name')->orderBy('last_name');
+    }
+
+    /**
+     * The member list, for approved viewers: approved regular members by name, then blocked and
+     * deleted people (shown only as "Deleted User", so the count never changes).
+     */
+    #[Scope]
+    protected function memberList(Builder $query): void
+    {
+        $query
+            ->where(fn (Builder $q) => $q->where('status', MemberStatus::Approved)->where('role', Role::Member))
+            ->orWhereIn('status', [MemberStatus::Blocked, MemberStatus::Deleted])
+            ->orderByRaw("case when status in ('blocked', 'deleted') then 1 else 0 end")
+            ->orderBy('first_name')->orderBy('last_name')->orderBy('id');
+    }
+
     /** Pending people who have confirmed their email: the approval queue. */
     #[Scope]
     protected function awaitingReview(Builder $query): void
@@ -76,6 +99,18 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isHidden(): bool
     {
         return in_array($this->status, [MemberStatus::Blocked, MemberStatus::Deleted], true);
+    }
+
+    /** Which status notice this person sees above the tabs, if any. */
+    public function bannerTone(): ?string
+    {
+        return match (true) {
+            $this->isHidden() => 'blocked',
+            $this->status === MemberStatus::Rejected => 'rejected',
+            $this->status === MemberStatus::Pending && ! $this->hasVerifiedEmail() => 'unverified',
+            $this->status === MemberStatus::Pending => 'pending',
+            default => null,
+        };
     }
 
     public function displayName(): string

@@ -43,3 +43,4 @@ Every pull request must pass, locally and in CI (`.github/workflows/ci.yml`):
 | 14 | [Mail and queues](learn/14-mail-and-queues.md) |
 | 15 | [Authentication with Fortify](learn/15-authentication-with-fortify.md) |
 | 16 | [Actions: where the rules live](learn/16-actions-and-the-service-layer.md) |
+| 17 | [Livewire pages and state](learn/17-livewire-pages-and-state.md) |

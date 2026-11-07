@@ -10,6 +10,8 @@
     @livewireStyles
 </head>
 <body class="bg-paper text-ink font-reading text-lg leading-normal antialiased">
+    <x-site-header />
+
     {{ $slot }}
     <x-toast />
     @livewireScripts
