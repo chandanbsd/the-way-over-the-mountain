@@ -95,6 +95,48 @@ User::query()->awaitingReview()->oldest()->get();
 
 The tests call the action directly and prove each rule: approval queues exactly one mail; rejection bans variants of the email and sends nothing; a plain member, a pending person, a blocked organizer and self-approval are refused; an unconfirmed or already-decided person cannot be approved; a stale second approval sends no second email. One end-to-end test rejects someone and then watches the registration page refuse them with the same generic message.
 
+## Roles: `ChangeMemberRole`
+
+```php
+DB::transaction(function () use ($actor, $member, $role) {
+    $actor->refresh();
+    $member->refresh();
+
+    Gate::forUser($actor)->authorize('changeRole', [$member, $role]);
+
+    $member->forceFill(['role' => $role])->save();
+});
+```
+
+The rules (in `UserPolicy::changeRole`): only an approved admin acts, only on an approved member, never on themselves. Pending, rejected and blocked people cannot be promoted, and organizers cannot change roles at all.
+
+### Why two admins cannot lock everyone out
+
+Imagine admins A and B both open the members page and each demotes the other at the same moment. If each judged by the copy it loaded earlier, both demotions would succeed and nobody would be admin.
+
+```mermaid
+sequenceDiagram
+    participant A as Admin A
+    participant DB as Database
+    participant B as Admin B
+    A->>DB: BEGIN IMMEDIATE (takes the write lock)
+    B->>DB: BEGIN IMMEDIATE (waits)
+    A->>DB: reload A and B: both admins, allowed
+    A->>DB: B becomes member, COMMIT
+    DB-->>B: lock released
+    B->>DB: reload B: now a member
+    B-->>B: policy says no: AuthorizationException
+```
+
+Two things make this safe:
+
+1. **`refresh()` inside the transaction**: the policy judges current data, so B, now a member, is refused.
+2. **`'transaction_mode' => 'IMMEDIATE'`** in `config/database.php`: SQLite takes the write lock when the transaction *begins*, so two read-decide-write transactions cannot interleave. (`busy_timeout` makes the second wait up to 5 seconds instead of failing; `journal_mode` WAL lets readers carry on meanwhile.)
+
+Because the actor must be an admin and cannot be the member, the person who demotes an admin is always another admin, so at least one always remains.
+
+The members page (`/manage/members`, `edit-group` gate) lists approved members with a role selector. A select for your own row is disabled for clarity, but the action refuses it regardless.
+
 ## Next
 
-Chapter 17 (roles) extends this with promote and demote.
+The section below on roles continues this chapter; chapter 17 then covers Livewire pages and state.

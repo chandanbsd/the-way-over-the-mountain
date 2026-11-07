@@ -111,6 +111,10 @@ Fortify provides log in, log out, password reset and email verification; our Bla
 
 `ApproveMember` and `RejectMember` (`app/Actions`) take the acting person and the applicant, reload both inside a database transaction (so a stale page cannot approve twice or act with revoked rights), authorize through `UserPolicy`, then change the status. Approval queues one `MembershipApproved` email after the transaction commits. Rejection records the permanent ban (`BannedEmail::ban`) and sends nothing. The `/manage/approvals` page (guarded by `auth` and the `access-manage` gate) lists people from the `User::awaitingReview()` scope: pending with a confirmed email. Emails use a Markdown theme in the design language (`resources/views/vendor/mail/html/themes/default.css`).
 
+### Changing roles
+
+`ChangeMemberRole` reloads actor and member inside a transaction before authorizing `UserPolicy::changeRole`. SQLite is configured with `transaction_mode = IMMEDIATE`, `journal_mode = WAL` and a 5 s `busy_timeout`, so read-decide-write rules run one at a time on fresh data: a just-demoted admin's stale copy cannot act, so the group can never be left without an admin. The admin-only `/manage/members` page (gate `edit-group`) uses it.
+
 Components are class-based Livewire ([ADR 0014](adr/0014-own-registration-page-and-class-based-livewire.md)). Registration is our own page; Fortify provides email verification (now), and login, logout and password reset (next).
 
 ## 4. Roles and membership

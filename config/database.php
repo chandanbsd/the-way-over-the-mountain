@@ -38,10 +38,12 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Wait up to 5 s for another writer instead of failing, and let readers and a writer overlap.
+            'busy_timeout' => 5000,
+            'journal_mode' => 'WAL',
+            'synchronous' => 'NORMAL',
+            // Take the write lock when a transaction begins, so "read, decide, write" rules run one at a time.
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [
