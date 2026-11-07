@@ -15,6 +15,13 @@
 - Decision records are append-only. Supersede, don't rewrite.
 - Overlap between the learn-to-code docs, the architecture doc and the records is fine.
 
+## Quality checks
+
+Every pull request must pass, locally and in CI (`.github/workflows/ci.yml`):
+
+- `vendor/bin/pint --test` for code style
+- `php artisan test` for Pest tests
+
 ## Learn chapters
 
 | # | Chapter |
@@ -22,3 +29,4 @@
 | 00 | [Setup: running the app and finding your way around](learn/00-setup.md) |
 | 01 | [PHP essentials](learn/01-php-essentials.md) |
 | 02 | [The request cycle](learn/02-the-request-cycle.md) |
+| 03 | [Testing with Pest](learn/03-testing-with-pest.md) |
