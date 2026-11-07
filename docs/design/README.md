@@ -131,6 +131,12 @@ Preview them all at `/design` (local only).
 | `<x-legend>` | `heading` |
 | `<x-stones>` | `taken`, `total`; labelled for screen readers |
 | `<x-avatar>` | `src`, `name`, `size` sm \| md \| lg; `mist` fallback with initials |
+| `<x-input>` | `name`, `label`, `type`, `hint`; errors read from the validation bag; other attributes (`wire:model`) pass through |
+| `<x-file-input>` | `name`, `label`, `accept`, `hint`; same error behaviour |
+| `<x-banner>` | `tone` unverified \| pending \| rejected \| blocked; `role="status"` |
+| `<x-tabs>` / `<x-tabs.item>` | item props `href`, `active` (sets `aria-current="page"`) |
+| `<x-modal>` | `name`, `title`; optional `actions` slot; open with `$dispatch('open-modal', 'name')` |
+| `<x-toast>` | listens for a `toast` event with `{ message, tone }`; already in the layout |
 
 ## 8. Voice and copy
 

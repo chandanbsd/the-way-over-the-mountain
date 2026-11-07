@@ -42,6 +42,10 @@
 }
 
 @layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
     html {
         background-color: var(--color-paper);
     }

@@ -56,5 +56,46 @@
                 A steady climb through cedar and fern to the falls, lunch on the rocks, and back by the ridge.
             </x-card>
         </section>
+
+        <section class="flex flex-col gap-4">
+            <h2 class="font-data text-sm font-semibold uppercase tracking-[0.16em]">Inputs</h2>
+            <x-input name="first_name" label="First name" hint="As you want it shown to the group." />
+            <x-input name="age" label="Age" type="number" />
+            <x-file-input name="photo" label="Photo" accept="image/*" hint="JPEG, PNG or WebP, up to 5 MB." />
+            <p class="text-sm text-ink-soft">Error state (a message is attached to this field):</p>
+            @php(view()->share('errors', (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['email' => 'Enter a valid email address.']))))
+            <x-input name="email" label="Email" />
+            @php(view()->share('errors', new \Illuminate\Support\ViewErrorBag))
+        </section>
+
+        <section class="flex flex-col gap-4">
+            <h2 class="font-data text-sm font-semibold uppercase tracking-[0.16em]">Banners</h2>
+            <x-banner tone="unverified">Check your email to confirm your address</x-banner>
+            <x-banner tone="pending">Your membership is pending approval</x-banner>
+            <x-banner tone="rejected">Your registration wasn't accepted</x-banner>
+            <x-banner tone="blocked">Your account is blocked</x-banner>
+        </section>
+
+        <section class="flex flex-col gap-4">
+            <h2 class="font-data text-sm font-semibold uppercase tracking-[0.16em]">Tabs</h2>
+            <x-tabs>
+                <x-tabs.item href="#" :active="true">Upcoming hikes</x-tabs.item>
+                <x-tabs.item href="#">My hikes</x-tabs.item>
+                <x-tabs.item href="#">About</x-tabs.item>
+            </x-tabs>
+        </section>
+
+        <section class="flex flex-col gap-4">
+            <h2 class="font-data text-sm font-semibold uppercase tracking-[0.16em]">Modal and toast</h2>
+            <div class="flex flex-wrap gap-4">
+                <x-button variant="destructive" x-data x-on:click="$dispatch('open-modal', 'demo')">Open modal</x-button>
+                <x-button variant="ghost" x-data x-on:click="$dispatch('toast', { message: 'Saved', tone: 'success' })">Success toast</x-button>
+                <x-button variant="ghost" x-data x-on:click="$dispatch('toast', { message: 'Heads up' })">Notice toast</x-button>
+            </div>
+            <x-modal name="demo" title="Reject this person?">
+                <p>They will not be able to register again.</p>
+                <x-slot:actions><x-button>Reject</x-button></x-slot:actions>
+            </x-modal>
+        </section>
     </main>
 </x-layouts.app>
