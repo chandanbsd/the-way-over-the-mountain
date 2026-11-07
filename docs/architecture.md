@@ -10,8 +10,8 @@ A self-hosted, single-group web app for small hiking groups. One installation se
 
 | Concern | Choice |
 |---|---|
-| Language and framework | PHP 8.4, Laravel 13 |
-| Screens | Livewire 4 components with Blade views |
+| Language and framework | PHP 8.4, Laravel 13.40 |
+| Screens | Livewire 4.4 components with Blade views |
 | Styling and small interactions | Tailwind CSS 4 and Alpine.js, with hand-built components |
 | Database | SQLite (one file) |
 | Authentication | Laravel Fortify behind our own screens |
