@@ -40,3 +40,4 @@ What becomes easier, what becomes harder, what we accept.
 | [0012](0012-banned-email-hash-is-keyed-with-app-key.md) | The banned-email hash is keyed with `APP_KEY` |
 | [0013](0013-intervention-image-with-gd.md) | Intervention Image with the GD driver for photo resizing |
 | [0014](0014-own-registration-page-and-class-based-livewire.md) | Our own registration page, and class-based Livewire components |
+| [0015](0015-frankenphp-and-supervisor-in-one-container.md) | FrankenPHP and a process supervisor in one container |

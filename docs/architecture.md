@@ -2,7 +2,7 @@
 
 The current architecture of The Way Over The Mountain. This document always describes the system **as it is now**. It has no history; for why a choice was made, see the decision records in [`docs/adr/`](adr/).
 
-> **Status:** designed and approved (2026-11-06); no application code exists yet. Sections describe the target architecture for phase 1 and are updated in the same pull request as any code that changes them.
+> **Status:** phase 1 (foundation and membership) is implemented. Hikes (phase 2), attendance and moderation (3) and data deletion (4) are planned, not built. This file is updated in the same pull request as any code that changes it.
 
 ## 1. What the system is
 
@@ -245,15 +245,16 @@ SQLite also holds the queue, sessions and cache.
 
 ```mermaid
 flowchart LR
-    USER["Browser"] --> WEB
+    USER["Browser"] --> PROXY["Reverse proxy (HTTPS)"] --> WEB
     subgraph CONTAINER["Docker container"]
-        WEB["Web server + PHP"]
-        WORKER["Queue worker"]
-        SCHED["Scheduler"]
+        SUP["supervisord"] --> WEB["FrankenPHP :8080"]
+        SUP --> WORKER["queue:work"]
+        SUP --> SCHED["schedule:work"]
     end
-    subgraph VOLUME["Mounted data folder"]
+    subgraph VOLUME["Mounted data folder → /data"]
         DBF[("database.sqlite")]
-        PHOTOS["storage/ (photos)"]
+        PHOTOS["storage/ (photos, logs)"]
+        KEY["app_key"]
     end
     WEB --> DBF
     WEB --> PHOTOS
@@ -261,7 +262,7 @@ flowchart LR
     SCHED --> DBF
 ```
 
-On first run, migrations execute and one admin is seeded with a default email and password. The admin signs in, changes the password and sets the group name. A backup is a copy of the data folder.
+One multi-stage image ([ADR 0009](adr/0009-single-container-deployment.md), [ADR 0015](adr/0015-frankenphp-and-supervisor-in-one-container.md)): Node builds the assets, Composer installs production libraries, and FrankenPHP serves the app with `supervisord` keeping the web server, queue worker and scheduler running. All state is in `/data` (`DB_DATABASE`, `LARAVEL_STORAGE_PATH`). On every start the entrypoint creates the folders, generates `APP_KEY` into `/data/app_key` if none was supplied, runs `migrate`, seeds the first admin if none exists, and caches configuration. Health check: `GET /up`. When `APP_URL` is `https://`, generated links are forced to https so signed email links work behind a TLS proxy. PHP upload limits are raised to carry the 5 MB photo limit. CI builds and smoke-tests the image on every pull request. A backup is a copy of the data folder, taken while the app is stopped (the database uses WAL mode); the folder includes the key that protects the ban list.
 
 ## 10. Testing and quality
 
