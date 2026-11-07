@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, sqlite3, pdo_sqlite, gd, fileinfo
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install and build front end
+        run: npm ci && npm run build
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Tests (Pest)
+        run: php artisan test
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: the-way-over-the-mountain:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start it and check it
+        run: |
+          docker run -d --name app -p 8080:8080 \
+            -e ADMIN_EMAIL=ci@example.com -e ADMIN_PASSWORD=change-me-now \
+            the-way-over-the-mountain:ci
+          for i in $(seq 1 40); do curl -fsS http://localhost:8080/up && break; sleep 2; done
+          curl -fsS http://localhost:8080/up
+          curl -fsS http://localhost:8080/login | grep -q "Log in"
+          docker exec app php -r 'exit(ini_get("upload_max_filesize") === "6M" ? 0 : 1);'
+          docker exec app test -s /data/app_key
+          docker exec app test -s /data/database.sqlite
+          docker exec app php artisan queue:monitor default || true
+          docker logs app
+
+      - name: Show the logs if it failed
+        if: failure()
+        run: docker logs app || true

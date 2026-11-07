@@ -2,7 +2,7 @@
 
 This folder is the single source of truth for how The Way Over The Mountain looks and feels. Every screen, component and email must follow it. Human contributors and coding agents should read this before touching any UI.
 
-**Status:** approved 2026-11-06. Not yet implemented in code (no app exists yet). When it is implemented, the Tailwind tokens below move into `resources/css/app.css` and this document stays the reference.
+**Status:** approved 2026-11-06. The tokens are implemented in `resources/css/app.css`; this document stays the reference, and a test fails if a token is missing there. Archivo is installed as the variable font family `Archivo Variable` (width axis set to 125 by `font-display`).
 
 ## 1. The idea
 
@@ -119,6 +119,27 @@ Every component below becomes an anonymous Blade component in `resources/views/c
 | **Modal** | `vellum` panel, 1.5 px `ink` border, `4px 4px 0 ink` shadow, dimmed `ink` backdrop at 60%. |
 | **Toast** | Small framed strip at the bottom edge, `woodland` for success, `sand` for notice. |
 
+### Implemented components and their props
+
+Preview them all at `/design` (local only).
+
+| Component | Props and slots |
+|---|---|
+| `<x-button>` | `variant` primary \| ghost \| destructive; `href` (renders a link) |
+| `<x-badge>` | `tone` sand \| woodland |
+| `<x-card>` | slots `eyebrow`, `title`, `subtitle`, `legend`; default slot is the body |
+| `<x-legend>` | `heading` |
+| `<x-stones>` | `taken`, `total`; labelled for screen readers |
+| `<x-avatar>` | `src` + `name`, or `user` (photo route, `Deleted User` placeholder for blocked and deleted people); `size` sm \| md \| lg; `mist` fallback with initials |
+| `<x-input>` | `name`, `label`, `type`, `hint`; errors read from the validation bag; other attributes (`wire:model`) pass through |
+| `<x-file-input>` | `name`, `label`, `accept`, `hint`; same error behaviour |
+| `<x-banner>` | `tone` unverified \| pending \| rejected \| blocked; `role="status"` |
+| `<x-tabs>` / `<x-tabs.item>` | item props `href`, `active` (sets `aria-current="page"`) |
+| `<x-modal>` | `name`, `title`; optional `actions` slot; open with `$dispatch('open-modal', 'name')` |
+| `<x-contours>` | decorative contour lines; always `aria-hidden`; size and position with classes |
+| `<x-site-header>` | group name, status banner, tabs, account menu; included by `<x-layouts.app>` |
+| `<x-toast>` | listens for a `toast` event with `{ message, tone }`; already in the layout |
+
 ## 8. Voice and copy
 
 - Plain, warm and brief. Speak like a trail friend, not a product.
@@ -140,7 +161,7 @@ Every component below becomes an anonymous Blade component in `resources/views/c
 
 ## 10. Tailwind 4 token reference
 
-Reference only. This moves into `resources/css/app.css` when the app exists.
+Reference. The implemented copy is in `resources/css/app.css`.
 
 ```css
 @theme {
