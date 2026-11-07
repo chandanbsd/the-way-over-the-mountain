@@ -2,7 +2,7 @@
 
 This folder is the single source of truth for how The Way Over The Mountain looks and feels. Every screen, component and email must follow it. Human contributors and coding agents should read this before touching any UI.
 
-**Status:** approved 2026-11-06. Not yet implemented in code (no app exists yet). When it is implemented, the Tailwind tokens below move into `resources/css/app.css` and this document stays the reference.
+**Status:** approved 2026-11-06. The tokens are implemented in `resources/css/app.css`; this document stays the reference, and a test fails if a token is missing there. Archivo is installed as the variable font family `Archivo Variable` (width axis set to 125 by `font-display`).
 
 ## 1. The idea
 
@@ -140,7 +140,7 @@ Every component below becomes an anonymous Blade component in `resources/views/c
 
 ## 10. Tailwind 4 token reference
 
-Reference only. This moves into `resources/css/app.css` when the app exists.
+Reference. The implemented copy is in `resources/css/app.css`.
 
 ```css
 @theme {

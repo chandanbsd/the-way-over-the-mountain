@@ -30,3 +30,5 @@ Every pull request must pass, locally and in CI (`.github/workflows/ci.yml`):
 | 01 | [PHP essentials](learn/01-php-essentials.md) |
 | 02 | [The request cycle](learn/02-the-request-cycle.md) |
 | 03 | [Testing with Pest](learn/03-testing-with-pest.md) |
+| 04 | [Blade templates and components](learn/04-blade-templates-and-components.md) |
+| 05 | [Tailwind and design tokens](learn/05-tailwind-and-design-tokens.md) |
