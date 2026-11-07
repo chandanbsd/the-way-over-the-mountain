@@ -36,3 +36,4 @@ Every pull request must pass, locally and in CI (`.github/workflows/ci.yml`):
 | 07 | [Alpine.js essentials](learn/07-alpine-js-essentials.md) |
 | 08 | [Migrations and Eloquent](learn/08-migrations-and-eloquent.md) |
 | 09 | [Enums, casts and factories](learn/09-enums-casts-and-factories.md) |
+| 10 | [Seeders and configuration](learn/10-seeders-and-configuration.md) |
