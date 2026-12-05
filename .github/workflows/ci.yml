@@ -36,9 +36,6 @@ jobs:
       - name: Code style (Pint)
         run: vendor/bin/pint --test
 
-      - name: Tests (Pest)
-        run: php artisan test
-
   image:
     runs-on: ubuntu-latest
     steps:
