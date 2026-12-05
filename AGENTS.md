@@ -180,3 +180,12 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Baseline
+
+Before you generate code, read `baseline/adr/` and `baseline/standards/`.
+The rest of the baseline's instructions are in `baseline/baseline.md`. Read it before your first task.
+
+## Pull Requests
+
+- The PR branch name and PR title must be the same, and the PR title should be a short representation of the changes in the PR (superseding the `phase-N/NN-short-name` branch rule above).
