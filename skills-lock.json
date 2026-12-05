@@ -1,0 +1,45 @@
+{
+  "skills": {
+    "baseline-begin": {
+      "commit": "6ebb25db4b3f03d6ad96a1da56a3d6875cffc34b",
+      "computedHash": "bf17b59c73c9f42302c75e4d28608d5d2c84d8e96d4f9d2666b3eee4af1ed8f7",
+      "skillPath": "skills/baseline-begin/SKILL.md",
+      "source": "git@github.com:chandanbsd/baseline-framework.git",
+      "sourceType": "git",
+      "sourceUrl": "git@github.com:chandanbsd/baseline-framework.git"
+    },
+    "baseline-brainstorm": {
+      "commit": "6ebb25db4b3f03d6ad96a1da56a3d6875cffc34b",
+      "computedHash": "a316bbf5b91f67738c03c36a0d305fd82542ac35a9047ee2307087f260693017",
+      "skillPath": "skills/baseline-brainstorm/SKILL.md",
+      "source": "git@github.com:chandanbsd/baseline-framework.git",
+      "sourceType": "git",
+      "sourceUrl": "git@github.com:chandanbsd/baseline-framework.git"
+    },
+    "baseline-documentation": {
+      "commit": "6ebb25db4b3f03d6ad96a1da56a3d6875cffc34b",
+      "computedHash": "dbc28e9ceb342f3e494875c8f390885a5fb8d5bb7da6ac8751e323292fd9aa30",
+      "skillPath": "skills/baseline-documentation/SKILL.md",
+      "source": "git@github.com:chandanbsd/baseline-framework.git",
+      "sourceType": "git",
+      "sourceUrl": "git@github.com:chandanbsd/baseline-framework.git"
+    },
+    "baseline-init": {
+      "commit": "6ebb25db4b3f03d6ad96a1da56a3d6875cffc34b",
+      "computedHash": "cbe6fe2c7769699e350c9429e6fa19906a9eb23d91848c578e3448036da8c6fd",
+      "skillPath": "skills/baseline-init/SKILL.md",
+      "source": "git@github.com:chandanbsd/baseline-framework.git",
+      "sourceType": "git",
+      "sourceUrl": "git@github.com:chandanbsd/baseline-framework.git"
+    },
+    "baseline-refactor": {
+      "commit": "6ebb25db4b3f03d6ad96a1da56a3d6875cffc34b",
+      "computedHash": "7f6f4055ea26c7bbc2a6759681199ed7a019f8fb61d56166058ceb241e3e72e6",
+      "skillPath": "skills/baseline-refactor/SKILL.md",
+      "source": "git@github.com:chandanbsd/baseline-framework.git",
+      "sourceType": "git",
+      "sourceUrl": "git@github.com:chandanbsd/baseline-framework.git"
+    }
+  },
+  "version": 2
+}
